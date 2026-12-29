@@ -6,11 +6,11 @@
 
 **Versão:** 0.2
 
-**Estado normativo:** `Draft`
+**Estado normativo:** `Active`
 
 **Estado da implementação:** Implementada, com builds concluídos e homologação física pendente.
 
-**Estado do workflow:** Em andamento [`In Progress`]
+**Estado do workflow:** Concluída [`Done`] por decisão do Arquiteto em 29/12/2026
 
 **Responsável arquitetural:** Marcelo Miranda
 
@@ -109,3 +109,10 @@ do recorte.
 Os builds ESP32-H2 usam configurações isoladas. Nenhum artefato de teste
 integra o recorte. Verificações negativas acima são de configuração e build.
 Flash, monitor e homologação física dependem de autorização própria.
+
+## Encerramento
+
+Em 29/12/2026, o Arquiteto determinou o encerramento da v0.2 e sua promoção
+para `main`. O relatório de implementação registra nove builds ESP32-H2
+concluídos e as verificações negativas de configuração. A evidência física
+de DPW-AC-02 permanece pendente e não é registrada como aprovada.
