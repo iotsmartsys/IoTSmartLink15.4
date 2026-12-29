@@ -8,7 +8,9 @@
 
 **Estado normativo:** `Draft`
 
-**Estado do workflow:** Rascunho [`Draft`]
+**Estado da implementação:** Implementada, com builds concluídos e homologação física pendente.
+
+**Estado do workflow:** Em andamento [`In Progress`]
 
 **Responsável arquitetural:** Marcelo Miranda
 

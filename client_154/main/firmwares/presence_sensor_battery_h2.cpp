@@ -23,13 +23,9 @@ namespace
     constexpr std::uint32_t kMaxAwakeTimeMs =
 #if CONFIG_IOTSMARTLINK154_ENABLE_DEEP_SLEEP
         static_cast<std::uint32_t>(CONFIG_IOTSMARTLINK154_MAX_AWAKE_TIME_SECONDS) * 1000U;
-    constexpr std::uint32_t kSleepInterval =
-        static_cast<std::uint32_t>(CONFIG_IOTSMARTLINK154_WAKEUP_INTERVAL_MINUTES);
 #else
         0U;
-    constexpr std::uint32_t kSleepInterval = 0U;
 #endif
-    constexpr app::DeepSleepTimeUnit kSleepIntervalUnit = app::DeepSleepTimeUnit::Minutes;
     constexpr std::uint32_t kWakeLedOnTimeMs = 200;
     // Battery chemistry and reporting policy. ADC wiring and divider values come
     // from the selected board model below.
@@ -119,11 +115,15 @@ namespace client154
         smartSysApp.configureDeepSleep({
             .enabled = true,
             .maxAwakeTimeMs = kMaxAwakeTimeMs,
+#if CONFIG_IOTSMARTLINK154_ENABLE_PERIODIC_WAKEUP
             .timerWakeup = {
                 .enabled = true,
-                .interval = kSleepInterval,
-                .unit = kSleepIntervalUnit,
+                .interval = CONFIG_IOTSMARTLINK154_WAKEUP_INTERVAL_MINUTES,
+                .unit = app::DeepSleepTimeUnit::Minutes,
             },
+#else
+            .timerWakeup = {},
+#endif
             .wakeLed = {
                 .enabled = true,
                 .pin = wakeLed.pin,
@@ -131,14 +131,14 @@ namespace client154
                 .onMode = app::WakeLedOnMode::DurationMs,
                 .onTimeMs = kWakeLedOnTimeMs,
             },
-            // The timer is the periodic sign of life; the presence input is the event, so
-            // a transition is reported when it happens and not only at the next
-            // period. The GPIO is the one the board offers as the digital presence
-            // input, which is also the capability registered above.
+#if CONFIG_IOTSMARTLINK154_ENABLE_GPIO_WAKEUP
             .presenceWakeup = {
                 .enabled = true,
                 .pin = input.pin,
             },
+#else
+            .presenceWakeup = {},
+#endif
         });
 #endif
 

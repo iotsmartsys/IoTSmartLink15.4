@@ -42,7 +42,7 @@ não criam autoridade paralela.
 | Bootstrap `SmartSysApp` | `docs/specs/ISSP-Configurable-Bootstrap.md`; ADR-0001 | Concluída para v1.5 | `components/issp_app_154` | Build H2 e hardware históricos; suítes não executadas | Revisado |
 | Variantes de firmware | `docs/specs/Firmware-Variants-Menuconfig.md`; ADR-0002 | Concluída | `client_154/main/` | Builds e hardware aprovados; suítes não executadas | Revisado |
 | Deep sleep do client | `docs/specs/Client-Deep-Sleep.md`; `docs/specs/ISSP-Configurable-Bootstrap.md`; `docs/specs/ISSP-Reusable-Components.md`; `docs/specs/Firmware-Variants-Menuconfig.md`; ADR-0002 | v0.10 e v0.11 em implementação [`In Progress`] | `components/issp_app_154`; `issp_core`; `issp_behaviors`; `issp_transport_154`; `client_154/main/` | Análises das v0.3 a v0.11 e relatórios de implementação da v0.10 e da v0.11; build canônico H2 da v0.11 executado; suítes não executadas | v0.11 implementada em código; DEEPSLEEP-AC-012 pendente de hardware |
-| Despertar periódico da porta H2 a bateria | [Door-Sensor-Periodic-Wakeup.md](../specs/Door-Sensor-Periodic-Wakeup.md) | v0.1 em andamento [`In Progress`] | Kconfig e composição da porta em `client_154/main/` | [Análise e implementação](../reports/door-sensor-periodic-wakeup/) | Timer opcional com deep sleep ativo; homologação física pendente |
+| Fontes de despertar dos sensores H2 a bateria | [Door-Sensor-Periodic-Wakeup.md](../specs/Door-Sensor-Periodic-Wakeup.md) | v0.2 em andamento [`In Progress`] | Kconfig, composição dos sensores e board em `client_154/main/` | [Análise e implementação](../reports/door-sensor-periodic-wakeup/) | Ao menos uma fonte por sensor em deep sleep; homologação física pendente |
 | Identidade de reports | `docs/specs/ISSP-Report-Identity.md`; ADR-0004 | v0.3 Concluída [`Done`] | `components/issp_core`; `issp_transport_154`; `components/issp_app_154`; `coordinator_154/main/report_data_policy.c` | Análise, implementação e revisão v0.3; builds concluídos; comportamento funcional relatado validado em hardware | Implementada e validada; ressalvas diagnósticas, normativas e cenários adversos aceitos como risco residual |
 | Registry do coordenador | `docs/specs/ISSP-Coordinator-Paired-Device-Registry.md` | Implementação; validação pendente | `coordinator_154/main/device_registry*` | Build C6; 24 casos não executados | Especificado |
 | Targets e testes | `docs/specs/Repository-Test-Execution-Policy.md`; ADR-0003 | Concluída | guards CMake e test apps | 63 casos preservados e não executados; builds H2/C6 | Revisado |
@@ -76,7 +76,7 @@ IoTSmartLink15.4
 │   │   │   └── Battery Digital Sensor H2 — battery_digital_sensor_h2, recursos digitais compartilhados por porta e presença
 │   │   └── SmartSysApp + componentes ISSP compartilhados
 │   │       ├── Deep sleep opt-in — timer e EXT1 por contato ou presença, configurados pelo produto
-│   │       │   └── Porta H2 a bateria — timer opcional, contato ativo com deep sleep
+│   │       │   └── Porta e presença H2 a bateria — timer e entrada do board, ao menos um ativo
 │   │       ├── Features via menu `App Client` — energia, bateria e GPIO de reset; v0.1 concluída
 │   │       ├── Identidade de report gerada no client — v0.3 concluída
 │   │       ├── Luminosidade relativa — LightSensorBehavior, endpoint 1 e evento 6
@@ -122,7 +122,8 @@ flowchart LR
     Board["Board model"] --> Product
     DigitalBoard["Battery Digital Sensor H2"] -->|"digital_input + digital_input_wakeup"| BatteryProducts["Porta ou presença"]
     BatteryProducts --> Product
-    DoorWakeSpec["Porta H2 a bateria · timer opcional"] -.->|"seleção restrita à porta com deep sleep"| BatteryProducts
+    SensorWakeSpec["Sensores H2 em deep sleep · ao menos uma fonte"] -.->|"timer ou GPIO do board"| BatteryProducts
+    SensorWakeSpec -.->|"timer obrigatório"| LightProduct
     LightBoard["Light Sensor H2 · GPIO2"] -->|"light_measurement"| LightProduct["Luminosidade por boot · timer configurável"]
     LightBatterySpec["v0.4 · bateria opcional · Done · hardware validado"] -.->|"battery_measurement ADC1 canal 0"| LightBoard
     LightBatterySpec -.->|"nível endpoint 2 · estado endpoint 3"| LightProduct

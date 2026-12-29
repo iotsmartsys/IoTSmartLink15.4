@@ -1,3 +1,5 @@
+battery_digital_sensor_input_gpio := 14
+
 menu "App Client"
 
 choice IOTSMARTLINK154_PRODUCT_FIRMWARE
@@ -71,6 +73,11 @@ config IOTSMARTLINK154_BOARD_LIGHT_SENSOR_H2
 
 endchoice
 
+config IOTSMARTLINK154_BOARD_DIGITAL_INPUT_GPIO
+    int
+    depends on IOTSMARTLINK154_BOARD_BATTERY_DIGITAL_SENSOR_H2
+    default $(battery_digital_sensor_input_gpio)
+
 menu "Firmware features"
     depends on IOTSMARTLINK154_PRODUCT_DOOR_SENSOR_BATTERY_H2 || IOTSMARTLINK154_PRODUCT_PRESENCE_SENSOR_BATTERY_H2 || IOTSMARTLINK154_PRODUCT_LIGHT_SENSOR_BATTERY_H2
 
@@ -79,7 +86,7 @@ config IOTSMARTLINK154_ENABLE_DEEP_SLEEP
     default y
     depends on IOTSMARTLINK154_PRODUCT_DOOR_SENSOR_BATTERY_H2 || IOTSMARTLINK154_PRODUCT_PRESENCE_SENSOR_BATTERY_H2
     help
-        Enables the product's deep sleep, digital-input wakeup and wake LED.
+        Enables the product's deep sleep and wake LED.
 
 config IOTSMARTLINK154_MAX_AWAKE_TIME_SECONDS
     int "Maximum awake time (seconds)"
@@ -87,20 +94,41 @@ config IOTSMARTLINK154_MAX_AWAKE_TIME_SECONDS
     range 1 4294967
     depends on IOTSMARTLINK154_ENABLE_DEEP_SLEEP || IOTSMARTLINK154_PRODUCT_LIGHT_SENSOR_BATTERY_H2
 
-config IOTSMARTLINK154_ENABLE_PERIODIC_WAKEUP
-    bool "Enable periodic wakeup"
+config IOTSMARTLINK154_GPIO_WAKEUP_AVAILABLE
+    bool
     default y
-    depends on IOTSMARTLINK154_PRODUCT_DOOR_SENSOR_BATTERY_H2 && IOTSMARTLINK154_ENABLE_DEEP_SLEEP
+    depends on IOTSMARTLINK154_ENABLE_DEEP_SLEEP && IOTSMARTLINK154_BOARD_BATTERY_DIGITAL_SENSOR_H2
+
+menu "Wakeup sources (board GPIO $(battery_digital_sensor_input_gpio))"
+    visible if IOTSMARTLINK154_GPIO_WAKEUP_AVAILABLE
+
+config IOTSMARTLINK154_ENABLE_PERIODIC_WAKEUP
+    bool "Enable periodic wakeup" if IOTSMARTLINK154_GPIO_WAKEUP_AVAILABLE
+    default y
+    depends on IOTSMARTLINK154_ENABLE_DEEP_SLEEP || IOTSMARTLINK154_PRODUCT_LIGHT_SENSOR_BATTERY_H2
     help
-        Arms a periodic timer alongside dry-contact wakeup. Disable this option
-        to keep deep sleep and wake only on a dry-contact transition.
+        Arms the periodic timer. The timer is required when the product and
+        board do not offer GPIO wakeup.
+
+config IOTSMARTLINK154_ENABLE_GPIO_WAKEUP
+    bool "Enable GPIO wakeup" if IOTSMARTLINK154_ENABLE_PERIODIC_WAKEUP
+    default y
+    depends on IOTSMARTLINK154_GPIO_WAKEUP_AVAILABLE
+    help
+        Arms wakeup on the board's digital sensor input. This source is required
+        when the periodic timer is disabled.
+
+comment "GPIO wakeup is required when periodic wakeup is disabled"
+    depends on IOTSMARTLINK154_GPIO_WAKEUP_AVAILABLE && !IOTSMARTLINK154_ENABLE_PERIODIC_WAKEUP
+
+endmenu
 
 config IOTSMARTLINK154_WAKEUP_INTERVAL_MINUTES
     int "Periodic wake-up interval (minutes)"
     default 180 if IOTSMARTLINK154_PRODUCT_PRESENCE_SENSOR_BATTERY_H2
     default 15
     range 1 2147483647
-    depends on IOTSMARTLINK154_ENABLE_PERIODIC_WAKEUP || (IOTSMARTLINK154_PRODUCT_PRESENCE_SENSOR_BATTERY_H2 && IOTSMARTLINK154_ENABLE_DEEP_SLEEP) || IOTSMARTLINK154_PRODUCT_LIGHT_SENSOR_BATTERY_H2
+    depends on IOTSMARTLINK154_ENABLE_PERIODIC_WAKEUP
 
 config IOTSMARTLINK154_ENABLE_BATTERY_LEVEL
     bool "Enable battery level capability"

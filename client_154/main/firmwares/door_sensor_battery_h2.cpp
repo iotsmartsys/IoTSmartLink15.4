@@ -131,11 +131,14 @@ namespace client154
                 .onMode = app::WakeLedOnMode::DurationMs,
                 .onTimeMs = kWakeLedOnTimeMs,
             },
-            // Contact wakeup uses the same board input as the registered capability.
+#if CONFIG_IOTSMARTLINK154_ENABLE_GPIO_WAKEUP
             .contactWakeup = {
                 .enabled = true,
                 .pin = input.pin,
             },
+#else
+            .contactWakeup = {},
+#endif
         });
 #endif
 

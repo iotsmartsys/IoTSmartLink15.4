@@ -13,10 +13,15 @@ namespace client154
         // GPIO 14 is inside the range the ESP32-H2 accepts as an external wakeup
         // source, which is what lets this board offer the digital_input_wakeup resource.
         constexpr DigitalInputResource kDigitalInput = {
-            .pin = GPIO_NUM_14,
+            .pin = static_cast<gpio_num_t>(CONFIG_IOTSMARTLINK154_BOARD_DIGITAL_INPUT_GPIO),
             .activeHigh = true,
             .pull = InputPull::PullUp,
         };
+#if CONFIG_IOTSMARTLINK154_ENABLE_GPIO_WAKEUP
+        static_assert(kDigitalInput.pin >= GPIO_NUM_7 && kDigitalInput.pin <= GPIO_NUM_14,
+                      "App Client composition rejected: digital input GPIO does not "
+                      "support EXT1 wakeup on ESP32-H2");
+#endif
         constexpr UserButtonResource kUserButton = {
             .pin = static_cast<gpio_num_t>(CONFIG_IOTSMARTLINK154_FACTORY_RESET_GPIO),
             .activeLow = true,

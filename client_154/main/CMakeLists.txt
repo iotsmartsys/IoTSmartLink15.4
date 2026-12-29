@@ -17,7 +17,7 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
         set(selected_product "Door sensor battery H2")
         set(required_resources digital_input user_button)
         if(CONFIG_IOTSMARTLINK154_ENABLE_DEEP_SLEEP)
-            list(APPEND required_resources wake_led digital_input_wakeup)
+            list(APPEND required_resources wake_led)
         endif()
         if(CONFIG_IOTSMARTLINK154_ENABLE_BATTERY_LEVEL)
             list(APPEND required_resources battery_measurement)
@@ -27,7 +27,7 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
         set(selected_product "Presence sensor battery H2")
         set(required_resources digital_input user_button)
         if(CONFIG_IOTSMARTLINK154_ENABLE_DEEP_SLEEP)
-            list(APPEND required_resources wake_led digital_input_wakeup)
+            list(APPEND required_resources wake_led)
         endif()
         if(CONFIG_IOTSMARTLINK154_ENABLE_BATTERY_LEVEL)
             list(APPEND required_resources battery_measurement)
@@ -67,6 +67,24 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
             "'Battery Digital Sensor H2' and 'Light Sensor H2' are compatible with "
             "esp32h2 only; run 'idf.py set-target esp32h2' or add a board "
             "model for this target.")
+    endif()
+
+    if(CONFIG_IOTSMARTLINK154_ENABLE_DEEP_SLEEP OR
+       CONFIG_IOTSMARTLINK154_PRODUCT_LIGHT_SENSOR_BATTERY_H2)
+        if(NOT CONFIG_IOTSMARTLINK154_ENABLE_PERIODIC_WAKEUP AND
+           NOT CONFIG_IOTSMARTLINK154_ENABLE_GPIO_WAKEUP)
+            message(FATAL_ERROR
+                "Incompatible App Client composition: product '${selected_product}' "
+                "requires at least one deep-sleep wakeup source (timer or GPIO).")
+        endif()
+        if(CONFIG_IOTSMARTLINK154_ENABLE_GPIO_WAKEUP)
+            if(CONFIG_IOTSMARTLINK154_PRODUCT_LIGHT_SENSOR_BATTERY_H2)
+                message(FATAL_ERROR
+                    "Incompatible App Client composition: product '${selected_product}' "
+                    "does not support GPIO wakeup.")
+            endif()
+            list(APPEND required_resources digital_input_wakeup)
+        endif()
     endif()
 
     foreach(required_resource IN LISTS required_resources)
