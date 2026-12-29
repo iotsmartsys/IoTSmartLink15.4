@@ -20,7 +20,7 @@ config IOTSMARTLINK154_PRODUCT_DOOR_SENSOR_BATTERY_H2
         publishes event type 1 for open and closed transitions. Battery
         powered: it enables deep sleep and requires a board offering the
         wake_led, digital_input_wakeup and battery_measurement resources, waking
-        both by the periodic timer and by a transition of the dry contact. It
+        by a transition of the dry contact and, by default, the periodic timer. It
         publishes battery level on endpoint 2 with event type 3.
 
 config IOTSMARTLINK154_PRODUCT_PRESENCE_SENSOR_BATTERY_H2
@@ -79,7 +79,7 @@ config IOTSMARTLINK154_ENABLE_DEEP_SLEEP
     default y
     depends on IOTSMARTLINK154_PRODUCT_DOOR_SENSOR_BATTERY_H2 || IOTSMARTLINK154_PRODUCT_PRESENCE_SENSOR_BATTERY_H2
     help
-        Enables the product's periodic timer, digital-input wakeup and wake LED.
+        Enables the product's deep sleep, digital-input wakeup and wake LED.
 
 config IOTSMARTLINK154_MAX_AWAKE_TIME_SECONDS
     int "Maximum awake time (seconds)"
@@ -87,12 +87,20 @@ config IOTSMARTLINK154_MAX_AWAKE_TIME_SECONDS
     range 1 4294967
     depends on IOTSMARTLINK154_ENABLE_DEEP_SLEEP || IOTSMARTLINK154_PRODUCT_LIGHT_SENSOR_BATTERY_H2
 
+config IOTSMARTLINK154_ENABLE_PERIODIC_WAKEUP
+    bool "Enable periodic wakeup"
+    default y
+    depends on IOTSMARTLINK154_PRODUCT_DOOR_SENSOR_BATTERY_H2 && IOTSMARTLINK154_ENABLE_DEEP_SLEEP
+    help
+        Arms a periodic timer alongside dry-contact wakeup. Disable this option
+        to keep deep sleep and wake only on a dry-contact transition.
+
 config IOTSMARTLINK154_WAKEUP_INTERVAL_MINUTES
     int "Periodic wake-up interval (minutes)"
     default 180 if IOTSMARTLINK154_PRODUCT_PRESENCE_SENSOR_BATTERY_H2
     default 15
     range 1 2147483647
-    depends on IOTSMARTLINK154_ENABLE_DEEP_SLEEP || IOTSMARTLINK154_PRODUCT_LIGHT_SENSOR_BATTERY_H2
+    depends on IOTSMARTLINK154_ENABLE_PERIODIC_WAKEUP || (IOTSMARTLINK154_PRODUCT_PRESENCE_SENSOR_BATTERY_H2 && IOTSMARTLINK154_ENABLE_DEEP_SLEEP) || IOTSMARTLINK154_PRODUCT_LIGHT_SENSOR_BATTERY_H2
 
 config IOTSMARTLINK154_ENABLE_BATTERY_LEVEL
     bool "Enable battery level capability"
